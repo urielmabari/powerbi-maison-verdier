@@ -1,0 +1,72 @@
+table calendrier
+	lineageTag: 24369217-c7e6-4e90-a9c6-421a6fc6681f
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: General Date
+		lineageTag: 2ea45774-7b63-4f00-93f4-67a03c89a684
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Annee
+		formatString: 0
+		lineageTag: c27ae753-7b50-4791-890a-ec5c5176deff
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Annee]
+
+		annotation SummarizationSetBy = User
+
+	column Mois_num
+		formatString: 0
+		lineageTag: ba84c13c-1fb3-459c-b403-34670a4c14ce
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mois_num]
+
+		annotation SummarizationSetBy = User
+
+	column Mois
+		lineageTag: 223e4501-5d61-4800-8724-fe096b4f99a2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mois]
+		sortByColumn: Mois_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trimestre
+		lineageTag: a431daf3-6022-4132-8a5d-269891f6e5cc
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Trimestre]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Annee_Mois
+		lineageTag: 14cd7769-d533-4656-9aba-2ca6acc9eb54
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Annee_Mois]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition calendrier = calculated
+		mode: import
+		source =
+				
+				ADDCOLUMNS(
+				    CALENDAR(DATE(2024,1,1), DATE(2025,12,31)),
+				    "Annee", YEAR([Date]),
+				    "Mois_num", MONTH([Date]),
+				    "Mois", FORMAT([Date], "mmm"),
+				    "Trimestre", "T" & QUARTER([Date]),
+				    "Annee_Mois", FORMAT([Date], "yyyy-mm")
+				)
+
+	annotation PBI_Id = 82cae26127f04cd69595c7f0dc61e86d
+

@@ -1,0 +1,29 @@
+relationship de844019-e469-4682-8f3d-c7a9d4256dfe
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Clients.Date_inscription
+	toColumn: LocalDateTable_b50fa92c-d06d-498c-a91d-5406827914dd.Date
+
+relationship AutoDetected_ab5c623e-5794-413c-966c-21497e51ea00
+	fromColumn: Objectifs.ID_Magasin
+	toColumn: Magasins.ID_Magasin
+
+relationship AutoDetected_81adc65b-0a40-44a3-93ad-8f9dd7569dca
+	fromColumn: Ventes.ID_Client
+	toColumn: Clients.ID_Client
+
+relationship AutoDetected_6941e779-c8c2-4cac-9234-814296ede0b9
+	fromColumn: Ventes.ID_Produit
+	toColumn: Produits.ID_Produit
+
+relationship AutoDetected_e25a12cb-777c-4834-8ea5-2ed0a17af412
+	fromColumn: Ventes.ID_Magasin
+	toColumn: Magasins.ID_Magasin
+
+relationship e2621d2d-5b0c-de14-4e50-e4fdf5ceb7bd
+	fromColumn: Ventes.Date_Commande
+	toColumn: calendrier.Date
+
+relationship 00c887fb-aca5-1337-3eb2-143e2f87cd7d
+	fromColumn: Objectifs.Mois
+	toColumn: calendrier.Date
+

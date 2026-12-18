@@ -1,0 +1,171 @@
+table Ventes
+	lineageTag: 65433470-5bd3-41e6-8263-1172b5cb2540
+
+	measure CA = SUMX(Ventes, Ventes[Quantite] * Ventes[Prix_unitaire] * (1 - Ventes[Remise]))
+		formatString: #,0\ "€";-#,0\ "€";#,0\ "€"
+		lineageTag: 064dfaa5-8e5f-4d49-8ace-47718cddd926
+
+	measure Cout = SUMX(Ventes, Ventes[Quantite] * RELATED(Produits[Cout_unitaire]))
+		formatString: #,0\ "€";-#,0\ "€";#,0\ "€"
+		lineageTag: 0e545c7e-c597-4977-b514-ff8193acaa68
+
+	measure Marge = [CA] - [Cout]
+		formatString: #,0\ "€";-#,0\ "€";#,0\ "€"
+		lineageTag: bbe47092-a291-4669-b844-e3928c7e7f0f
+
+	measure 'Taux de marge' = DIVIDE([Marge], [CA])
+		formatString: 0.0\ %;-0.0\ %;0.0\ %
+		lineageTag: 1ea6ddd4-b4a2-4a84-991b-d0c48564eda7
+
+	measure 'CA N-1' = CALCULATE([CA], SAMEPERIODLASTYEAR(calendrier[Date]))
+		formatString: #,0\ "€";-#,0\ "€";#,0\ "€"
+		lineageTag: 67f9994e-73ab-469c-ab0e-e2ac2a78a36f
+
+	measure 'Evolution CA %' = DIVIDE([CA] - [CA N-1], [CA N-1])
+		formatString: 0.0\ %;-0.0\ %;0.0\ %
+		lineageTag: 83464b32-a6a2-4e18-acb0-19d04aa85643
+
+	measure Objectif = SUM(Objectifs[Objectif_CA])
+		formatString: #,0\ "€";-#,0\ "€";#,0\ "€"
+		lineageTag: 1a054ac3-3105-4c6a-8087-308f52672502
+
+	measure 'Atteinte objectif %' = DIVIDE([CA], [Objectif])
+		formatString: 0.0\ %;-0.0\ %;0.0\ %
+		lineageTag: b2efb21d-e568-44ec-be77-4de43c310c1f
+
+	measure 'Nb commandes' = DISTINCTCOUNT(Ventes[N_Commande])
+		formatString: 0
+		lineageTag: 719f8c1b-3e62-4586-b166-e5e1ce8628db
+
+	measure 'Panier moyen' = DIVIDE([CA], [Nb commandes])
+		formatString: #,0\ "€";-#,0\ "€";#,0\ "€"
+		lineageTag: ab5ecf34-74b6-40f5-8063-90ecc911606a
+
+	measure 'Marge N-1' = CALCULATE([Marge], SAMEPERIODLASTYEAR(calendrier[Date]))
+		formatString: #,0\ "€";-#,0\ "€";#,0\ "€"
+		lineageTag: 5d2b7c1e-8f3a-4c6d-9e1b-2a7f4c8d3e61
+
+	measure 'Evolution marge %' = DIVIDE([Marge] - [Marge N-1], [Marge N-1])
+		formatString: 0.0\ %;-0.0\ %;0.0\ %
+		lineageTag: 9b4e2f7a-1c3d-4e5f-8a6b-7c9d0e1f2a34
+
+	measure 'Remise moyenne' = AVERAGE(Ventes[Remise])
+		formatString: 0.0\ %;-0.0\ %;0.0\ %
+		lineageTag: 3f8a6c2d-4b7e-4d1a-9c5f-6e2b8a1d7c49
+
+	measure 'Rang client' =
+			IF(
+			    NOT ISBLANK([CA]),
+			    RANKX(ALLSELECTED(Clients[ID_Client]), [CA], , DESC, Dense)
+			)
+		formatString: 0
+		displayFolder: Mise en forme
+		lineageTag: 6c1e9a4b-2d7f-4b3a-8e5c-1f9d2a7b4c63
+
+	measure 'Couleur évolution' = IF([Evolution CA %] < 0, "#D64550", "#118DFF")
+		displayFolder: Mise en forme
+		lineageTag: 7d2f0b5c-3e8a-4c4b-9f6d-2a0e3b8c5d74
+
+	measure 'Couleur objectif' = IF([Atteinte objectif %] < 1, "#D64550", "#1AAB40")
+		displayFolder: Mise en forme
+		lineageTag: 8e3a1c6d-4f9b-4d5c-a07e-3b1f4c9d6e85
+
+	measure 'Couleur remise' = IF([Remise moyenne] > 0.05, "#D64550", "#118DFF")
+		displayFolder: Mise en forme
+		lineageTag: 9f4b2d7e-5a0c-4e6d-b18f-4c2a5d0e7f96
+
+	column ID_Ligne
+		dataType: string
+		lineageTag: 5fd987a7-a9d2-4d3c-ae08-baeaf92890c9
+		summarizeBy: none
+		sourceColumn: ID_Ligne
+
+		annotation SummarizationSetBy = Automatic
+
+	column N_Commande
+		dataType: string
+		lineageTag: 3595b16e-84e9-4ae0-ba1d-2ae295695fa2
+		summarizeBy: none
+		sourceColumn: N_Commande
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date_Commande
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c95b4c3b-441e-42a0-ba57-1de3c8d80f5c
+		summarizeBy: none
+		sourceColumn: Date_Commande
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ID_Client
+		dataType: string
+		lineageTag: 1e817037-54e8-4bce-bd94-34ba5c623c11
+		summarizeBy: none
+		sourceColumn: ID_Client
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_Produit
+		dataType: string
+		lineageTag: 2f21a5f3-3b33-4d1e-9994-f43b9307e00a
+		summarizeBy: none
+		sourceColumn: ID_Produit
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_Magasin
+		dataType: string
+		lineageTag: 8a13e577-c69d-495d-b4dc-2417957d5606
+		summarizeBy: none
+		sourceColumn: ID_Magasin
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantite
+		dataType: int64
+		formatString: 0
+		lineageTag: 5b17a06e-7e1e-496e-b253-f10cc79d4dcd
+		summarizeBy: sum
+		sourceColumn: Quantite
+
+		annotation SummarizationSetBy = Automatic
+
+	column Prix_unitaire
+		dataType: int64
+		formatString: 0
+		lineageTag: 27438237-33bc-4190-9b37-d3c3a644f262
+		summarizeBy: sum
+		sourceColumn: Prix_unitaire
+
+		annotation SummarizationSetBy = Automatic
+
+	column Remise
+		dataType: double
+		lineageTag: 3c04735e-2fd5-43ed-8768-6a3848d14354
+		summarizeBy: sum
+		sourceColumn: Remise
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Ventes = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\intel\Downloads\Maison_Verdier_donnees_ventes.xlsx"), null, true),
+				    Ventes_Sheet = Source{[Item="Ventes",Kind="Sheet"]}[Data],
+				    #"En-têtes promus" = Table.PromoteHeaders(Ventes_Sheet, [PromoteAllScalars=true]),
+				    #"Type modifié" = Table.TransformColumnTypes(#"En-têtes promus",{{"ID_Ligne", type text}, {"N_Commande", type text}, {"Date_Commande", type date}, {"ID_Client", type text}, {"ID_Produit", type text}, {"ID_Magasin", type text}, {"Quantite", Int64.Type}, {"Prix_unitaire", Int64.Type}, {"Remise", type number}}),
+				    #"Doublons supprimés" = Table.Distinct(#"Type modifié", {"ID_Ligne"})
+				in
+				    #"Doublons supprimés"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

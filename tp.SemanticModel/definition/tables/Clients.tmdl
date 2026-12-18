@@ -1,0 +1,79 @@
+table Clients
+	lineageTag: 9397bfb7-40e3-4ede-8ad5-6d659c4d4a50
+
+	column ID_Client
+		dataType: string
+		lineageTag: 9c97a1d2-2539-46ed-aaf3-03c2523f86ae
+		summarizeBy: none
+		sourceColumn: ID_Client
+
+		annotation SummarizationSetBy = Automatic
+
+	column Nom_Client
+		dataType: string
+		lineageTag: eaa297d5-5a14-4f83-8b45-82a4d6e4de10
+		summarizeBy: none
+		sourceColumn: Nom_Client
+
+		annotation SummarizationSetBy = Automatic
+
+	column Segment
+		dataType: string
+		lineageTag: a11b5093-4d48-406c-910b-39cf28c40659
+		summarizeBy: none
+		sourceColumn: Segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ville
+		dataType: string
+		lineageTag: 1af71315-d07d-4637-87f3-94269b543d65
+		summarizeBy: none
+		sourceColumn: Ville
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: 21f1d4f1-08d9-4537-8f16-22ba754ef49e
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date_inscription
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3475654f-0448-441a-a053-404e81f2e2fa
+		summarizeBy: none
+		sourceColumn: Date_inscription
+
+		variation Variation
+			isDefault
+			relationship: de844019-e469-4682-8f3d-c7a9d4256dfe
+			defaultHierarchy: LocalDateTable_b50fa92c-d06d-498c-a91d-5406827914dd.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Clients = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\intel\Downloads\Maison_Verdier_donnees_ventes.xlsx"), null, true),
+				    Clients_Sheet = Source{[Item="Clients",Kind="Sheet"]}[Data],
+				    #"En-têtes promus" = Table.PromoteHeaders(Clients_Sheet, [PromoteAllScalars=true]),
+				    #"Type modifié" = Table.TransformColumnTypes(#"En-têtes promus",{{"ID_Client", type text}, {"Nom_Client", type text}, {"Segment", type text}, {"Ville", type text}, {"Region", type text}, {"Date_inscription", Int64.Type}}),
+				    #"Segment renseigné" = Table.ReplaceValue(#"Type modifié", null, "Non renseigné", Replacer.ReplaceValue, {"Segment"}),
+				    #"Texte en majuscules" = Table.TransformColumns(#"Segment renseigné",{{"Ville", Text.Upper, type text}}),
+				    #"Majuscule à chaque mot" = Table.TransformColumns(#"Texte en majuscules",{{"Ville", Text.Proper, type text}}),
+				    #"Espaces supprimés" = Table.TransformColumns(#"Majuscule à chaque mot",{{"Nom_Client", Text.Trim, type text}}),
+				    #"Type modifié1" = Table.TransformColumnTypes(#"Espaces supprimés",{{"Date_inscription", type date}})
+				in
+				    #"Type modifié1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

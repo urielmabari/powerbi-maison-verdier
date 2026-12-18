@@ -1,0 +1,26 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["Ventes","Produits","Objectifs","Magasins","Clients"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Ventes
+ref table Produits
+ref table Objectifs
+ref table Magasins
+ref table Clients
+ref table DateTableTemplate_01e9c62f-0efe-4bdb-bc13-83a7338b4c34
+ref table LocalDateTable_b50fa92c-d06d-498c-a91d-5406827914dd
+ref table calendrier
+
+ref cultureInfo fr-FR
+

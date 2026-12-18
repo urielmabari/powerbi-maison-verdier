@@ -1,0 +1,67 @@
+table Produits
+	lineageTag: 6cb37aee-2b42-43a0-a6cd-6659b8b3c2fb
+
+	column ID_Produit
+		dataType: string
+		lineageTag: e198e9a6-b461-46f8-8681-a1c32df5d875
+		summarizeBy: none
+		sourceColumn: ID_Produit
+
+		annotation SummarizationSetBy = Automatic
+
+	column Produit
+		dataType: string
+		lineageTag: 8e593fac-f7e7-4769-a35b-54d913f8c4df
+		summarizeBy: none
+		sourceColumn: Produit
+
+		annotation SummarizationSetBy = Automatic
+
+	column Categorie
+		dataType: string
+		lineageTag: a699b287-3ee5-4e5c-91db-bda941e155bf
+		summarizeBy: none
+		sourceColumn: Categorie
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sous_categorie
+		dataType: string
+		lineageTag: 973dd692-568d-48e5-981b-45345616ed85
+		summarizeBy: none
+		sourceColumn: Sous_categorie
+
+		annotation SummarizationSetBy = Automatic
+
+	column Prix_catalogue
+		dataType: int64
+		formatString: 0
+		lineageTag: e7a1f14a-81a0-42a3-a4ce-5ed25342ad6d
+		summarizeBy: none
+		sourceColumn: Prix_catalogue
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cout_unitaire
+		dataType: double
+		lineageTag: 8b640ced-394a-4726-95f8-3a5d34947310
+		summarizeBy: none
+		sourceColumn: Cout_unitaire
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Produits = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\intel\Downloads\Maison_Verdier_donnees_ventes.xlsx"), null, true),
+				    Produits_Sheet = Source{[Item="Produits",Kind="Sheet"]}[Data],
+				    #"En-têtes promus" = Table.PromoteHeaders(Produits_Sheet, [PromoteAllScalars=true]),
+				    #"Type modifié" = Table.TransformColumnTypes(#"En-têtes promus",{{"ID_Produit", type text}, {"Produit", type text}, {"Categorie", type text}, {"Sous_categorie", type text}, {"Prix_catalogue", Int64.Type}, {"Cout_unitaire", type number}})
+				in
+				    #"Type modifié"
+
+	annotation PBI_ResultType = Table
+

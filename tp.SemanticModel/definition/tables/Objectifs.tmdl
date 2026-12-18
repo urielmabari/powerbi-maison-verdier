@@ -1,0 +1,46 @@
+table Objectifs
+	lineageTag: 7dadaf1c-cab9-4ad3-9777-e5e8c0246385
+
+	column Mois
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 27d7db2a-6ec7-4a92-bd40-c3fd3bb1c8db
+		summarizeBy: none
+		sourceColumn: Mois
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ID_Magasin
+		dataType: string
+		lineageTag: 1f651017-734c-4e1f-9286-27761297e0e1
+		summarizeBy: none
+		sourceColumn: ID_Magasin
+
+		annotation SummarizationSetBy = Automatic
+
+	column Objectif_CA
+		dataType: int64
+		formatString: 0
+		lineageTag: 3a0e9f44-9d05-431e-82f9-beb619311db8
+		summarizeBy: sum
+		sourceColumn: Objectif_CA
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Objectifs = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\intel\Downloads\Maison_Verdier_donnees_ventes.xlsx"), null, true),
+				    Objectifs_Sheet = Source{[Item="Objectifs",Kind="Sheet"]}[Data],
+				    #"En-têtes promus" = Table.PromoteHeaders(Objectifs_Sheet, [PromoteAllScalars=true]),
+				    #"Type modifié" = Table.TransformColumnTypes(#"En-têtes promus",{{"Mois", type date}, {"ID_Magasin", type text}, {"Objectif_CA", Int64.Type}})
+				in
+				    #"Type modifié"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

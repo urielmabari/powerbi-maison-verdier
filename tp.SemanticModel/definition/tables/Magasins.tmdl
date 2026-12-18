@@ -1,0 +1,59 @@
+table Magasins
+	lineageTag: 51487bec-889f-43f6-a646-b77a90245212
+
+	column ID_Magasin
+		dataType: string
+		lineageTag: 36e81797-e46f-4434-9187-d54f4ace6327
+		summarizeBy: none
+		sourceColumn: ID_Magasin
+
+		annotation SummarizationSetBy = Automatic
+
+	column Nom_Magasin
+		dataType: string
+		lineageTag: 86a63cb8-2de6-4a85-a391-3480eafbe54a
+		summarizeBy: none
+		sourceColumn: Nom_Magasin
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ville
+		dataType: string
+		lineageTag: 59d9c569-fcb6-4bee-a007-acd86168bec4
+		summarizeBy: none
+		sourceColumn: Ville
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: c92ff1f8-aa76-4ffe-9f3d-80cbd18b65e7
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column Type
+		dataType: string
+		lineageTag: b77cbc32-eb40-474d-866d-e3429f969941
+		summarizeBy: none
+		sourceColumn: Type
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Magasins = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\intel\Downloads\Maison_Verdier_donnees_ventes.xlsx"), null, true),
+				    Magasins_Sheet = Source{[Item="Magasins",Kind="Sheet"]}[Data],
+				    #"Type modifié" = Table.TransformColumnTypes(Magasins_Sheet,{{"Column1", type text}, {"Column2", type text}, {"Column3", type text}, {"Column4", type text}, {"Column5", type text}}),
+				    #"En-têtes promus" = Table.PromoteHeaders(#"Type modifié", [PromoteAllScalars=true]),
+				    #"Type modifié1" = Table.TransformColumnTypes(#"En-têtes promus",{{"ID_Magasin", type text}, {"Nom_Magasin", type text}, {"Ville", type text}, {"Region", type text}, {"Type", type text}})
+				in
+				    #"Type modifié1"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+
