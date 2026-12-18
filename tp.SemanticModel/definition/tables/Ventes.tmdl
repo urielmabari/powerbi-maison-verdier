@@ -56,7 +56,7 @@ table Ventes
 	measure 'Rang client' =
 			IF(
 			    NOT ISBLANK([CA]),
-			    RANKX(ALLSELECTED(Clients[ID_Client]), [CA], , DESC, Dense)
+			    RANKX(ALLSELECTED(Clients), [CA], , DESC, Dense)
 			)
 		formatString: 0
 		displayFolder: Mise en forme

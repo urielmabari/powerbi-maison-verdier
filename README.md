@@ -4,6 +4,8 @@ Cas pratique Power BI réalisé sur un **jeu de données d'entraînement fictif*
 inventée (5 boutiques et une boutique en ligne) qui vend de l'informatique, de la téléphonie, de l'électroménager,
 du gaming et des accessoires. Les noms et les chiffres sont inventés.
 
+![Tableau de bord Maison Verdier, année 2025](docs/tableau_de_bord.png)
+
 ## La mission
 
 La directrice générale prépare le bilan 2025 pour le conseil d'administration et veut un tableau de bord qui réponde à :
@@ -63,7 +65,7 @@ CA N-1 = CALCULATE([CA], SAMEPERIODLASTYEAR(calendrier[Date]))
 Evolution CA % = DIVIDE([CA] - [CA N-1], [CA N-1])
 Atteinte objectif % = DIVIDE([CA], [Objectif])
 Remise moyenne = AVERAGE(Ventes[Remise])
-Rang client = IF(NOT ISBLANK([CA]), RANKX(ALLSELECTED(Clients[ID_Client]), [CA], , DESC, Dense))
+Rang client = IF(NOT ISBLANK([CA]), RANKX(ALLSELECTED(Clients), [CA], , DESC, Dense))
 ```
 
 À noter : 89 noms de clients sont portés par plusieurs personnes différentes ; le Top 10 est donc calculé par
